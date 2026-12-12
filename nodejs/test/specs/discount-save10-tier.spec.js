@@ -76,8 +76,10 @@ describe("Discount rule: SAVE10 applies to Standard seats only", () => {
     await (await $(byResourceId("payment-screen"))).waitForExist({ timeout: 20000 });
 
     // Per-seat line prices
-    const stdLine = money(await (await $(byResourceId(`payment-line-price-${standard.id}`))).getText());
-    const vipLine = money(await (await $(byResourceId(`payment-line-price-${vip.id}`))).getText());
+    // Payment line ids use the bare seat label (e.g. "payment-line-price-C1"), not the "seat-" prefixed id
+    const seatLabel = (seat) => seat.id.replace(/^seat-/, "");
+    const stdLine = money(await (await $(byResourceId(`payment-line-price-${seatLabel(standard)}`))).getText());
+    const vipLine = money(await (await $(byResourceId(`payment-line-price-${seatLabel(vip)}`))).getText());
     const subtotal = money(await (await $(byResourceId("payment-subtotal"))).getText());
     const discount = money(await (await $(byResourceId("payment-discount-amount"))).getText());
     const total = money(await (await $(byResourceId("payment-total"))).getText());
